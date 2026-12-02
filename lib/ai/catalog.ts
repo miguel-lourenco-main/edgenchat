@@ -17,6 +17,7 @@ export interface AiModelOption {
   model: string
 }
 
+// Static provider metadata. requiresApiKey decides whether settings ask for a key.
 export const AI_PROVIDERS: Record<AiProviderId, AiProvider> = {
   openai_compatible: {
     id: "openai_compatible",
@@ -33,6 +34,7 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProvider> = {
   },
 }
 
+// Fallback model list, shown until the server's own models have been discovered.
 export const AI_MODELS: AiModelOption[] = [
   // OpenAI-compatible defaults (works via proxy or direct)
   { id: "oa_gpt_4o_mini", providerId: "openai_compatible", label: "GPT-4o mini", model: "gpt-4o-mini" },

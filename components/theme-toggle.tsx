@@ -23,6 +23,7 @@ export function ThemeToggle({
   const { theme, setTheme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
+  // Until mounted, the icon stays neutral so server and client markup match.
   useEffect(() => setMounted(true), [])
 
   const icon = useMemo(() => {

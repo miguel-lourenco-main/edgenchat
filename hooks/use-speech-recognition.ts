@@ -65,6 +65,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState("")
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  // A ref lets the recognizer call the latest callbacks without being rebuilt on every render.
   const callbacks = useRef({ onFinalTranscript, onError })
   callbacks.current = { onFinalTranscript, onError }
 
@@ -79,6 +80,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
 
   const start = useCallback(() => {
     const Ctor = getRecognitionCtor()
+    // Ignore the call if the API is unsupported or a recognition session is already running.
     if (!Ctor || recognitionRef.current) return
     const rec = new Ctor()
     rec.lang = lang ?? (typeof navigator !== "undefined" ? navigator.language : "en-US")

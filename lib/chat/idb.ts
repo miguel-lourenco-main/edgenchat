@@ -7,6 +7,7 @@ function promisifyRequest<T>(req: IDBRequest<T>): Promise<T> {
   })
 }
 
+// Resolves on commit, so awaiting it means every queued write has landed.
 function promisifyTx(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve()
@@ -15,6 +16,7 @@ function promisifyTx(tx: IDBTransaction): Promise<void> {
   })
 }
 
+// Opens the database, running onUpgrade when the version changed; resolves once it is ready.
 export async function openDb(name: string, version: number, onUpgrade: (db: IDBDatabase) => void): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") {
     throw new Error("IndexedDB is not available in this environment.")
@@ -50,6 +52,7 @@ export async function txGetAllFromIndex<T = IDBValue>(
   return (await promisifyRequest(index.getAll(query ?? null))) as T[]
 }
 
+// Runs fn inside a transaction, then waits for the commit (or abort) before resolving.
 export async function runTx(db: IDBDatabase, storeNames: string | string[], mode: IDBTransactionMode, fn: (tx: IDBTransaction) => Promise<void> | void) {
   const tx = db.transaction(storeNames, mode)
   await fn(tx)

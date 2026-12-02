@@ -2,6 +2,7 @@
 // The chat API here is text-only (OpenAI-compatible `content: string`), so attached
 // files are read in the browser and inlined into the user message.
 
+// The whole file is inlined into the prompt, so this cap bounds the request size.
 export const MAX_ATTACHMENT_BYTES = 200 * 1024
 export const MAX_ATTACHMENTS = 5
 
@@ -12,6 +13,7 @@ export interface ChatAttachment {
   text: string
 }
 
+// Expected, user-facing rejection; its message is shown to the user as-is.
 export class AttachmentError extends Error {}
 
 /** Heuristic: a NUL byte in the first 8 KB means binary (images, PDFs, archives, ...). */

@@ -31,6 +31,7 @@ export function ChatComposer({ chatId }: { chatId: string }) {
   const [sending, setSending] = useState(false)
   const [abortController, setAbortController] = useState<AbortController | null>(null)
   const { settings, state, retry, configured, target } = useConnection()
+  // Why sending is blocked right now (null when allowed); shown on the send button's tooltip.
   const blockedReason = sendBlockedReason(state, configured, settings.ai.model, settings.ai.providerId)
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -40,6 +41,7 @@ export function ChatComposer({ chatId }: { chatId: string }) {
     onError: (description) => toast({ title: "Voice input", description, variant: "destructive" }),
   })
 
+  // Enforces the per-message cap; files that fail to read are reported one by one.
   const addFiles = async (files: FileList | File[]) => {
     const list = Array.from(files)
     const room = MAX_ATTACHMENTS - attachments.length
@@ -114,9 +116,11 @@ export function ChatComposer({ chatId }: { chatId: string }) {
               await updateMessage(assistant.id, { content: acc })
             }
           }
+          // Final write so the stored reply matches the full stream, even if the last chunk was not persisted.
           await updateMessage(assistant.id, { content: acc || "(empty response)" })
         } catch (err) {
           const msg = err instanceof Error ? err.message : "Could not send message."
+          // Stop is an AbortController abort; its error text contains "abort", which tells it apart from real failures.
           const aborted = msg.toLowerCase().includes("aborted") || msg.toLowerCase().includes("abort")
           toast({
             title: aborted ? "Stopped" : "Send failed",

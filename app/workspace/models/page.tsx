@@ -1,5 +1,6 @@
 import { WorkspaceList } from "@/components/workspace/workspace-list"
 
+// Sample data until a real model source is wired up.
 const sampleModels = [
   {
     id: "1",

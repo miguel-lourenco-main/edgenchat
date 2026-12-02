@@ -54,6 +54,7 @@ export type ConnectionResult = ConnectionSuccess | ConnectionFailure
 
 export const DEFAULT_PROBE_TIMEOUT_MS = 6000
 
+// Drops trailing slashes so paths like "/api/tags" join cleanly.
 function trimSlash(url: string) {
   return url.replace(/\/+$/, "")
 }
@@ -164,6 +165,7 @@ type Attempt =
   | { ok: false; timeout: true }
   | { ok: false; parse: true; detail: string }
 
+// Ollama lists models as models[].name; OpenAI-compatible servers use data[].id.
 function parseModels(path: string, json: any): string[] | null {
   if (path === "/api/tags") {
     if (!json || !Array.isArray(json.models)) return null
@@ -173,6 +175,7 @@ function parseModels(path: string, json: any): string[] | null {
   return json.data.map((m: any) => m?.id).filter((n: unknown): n is string => typeof n === "string" && n.length > 0)
 }
 
+// One GET to a model-list path. A timeout is recognised by our own timer having fired, not by the error type.
 async function attempt(
   base: string,
   path: string,
@@ -229,6 +232,7 @@ async function reachableIgnoringCors(url: string, timeoutMs: number): Promise<bo
   }
 }
 
+/** Returns a classified result; only rethrows if the caller's own signal aborts. */
 export async function probeConnection(
   target: ConnectionTarget,
   opts: { timeoutMs?: number; signal?: AbortSignal } = {},

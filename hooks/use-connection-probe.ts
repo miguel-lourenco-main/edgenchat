@@ -37,6 +37,7 @@ export function useConnectionProbe(target: ConnectionTarget | null, debounceMs =
       setState({ status: "checking" })
       try {
         const result = await probeConnection({ providerId, baseUrl, apiKey: apiKey || undefined }, { signal: ac.signal })
+        // The target changed while this probe was in flight, so its result is stale.
         if (ac.signal.aborted) return
         if (result.ok) {
           storeDiscoveredModels(providerId, baseUrl, result.models)

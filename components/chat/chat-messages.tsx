@@ -59,6 +59,7 @@ export function ChatMessages({
   }, [chatId])
 
   useEffect(() => {
+    // Another tab wrote to the store: reload this chat's messages.
     const onStorage = (e: StorageEvent) => {
       if (e.key === "edgen-chat:refresh") {
         void listMessages(chatId).then(setMessages).catch(() => {})
@@ -133,6 +134,7 @@ export function ChatMessages({
   )
 }
 
+/** Reveals `fullText` one grapheme per tick; returns the visible prefix and progress counts. */
 function useTypewriterText(
   resetKey: string,
   fullText: string,
@@ -190,6 +192,7 @@ function useTypewriterText(
   }
 }
 
+// Minimal markdown: headings, inline code, bullets, and tsx/typescript blocks. Everything else is a paragraph.
 function renderMessageContent(text: string) {
   return (
     <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -240,6 +243,7 @@ function renderMessageContent(text: string) {
   )
 }
 
+// Module-level so a message animates only once, even if this component remounts.
 const ANIMATED_ASSISTANT_MESSAGE_IDS = new Set<string>()
 
 function MessageItem({
@@ -265,6 +269,7 @@ function MessageItem({
 
   const isAssistant = message.role === "assistant"
   const isUser = message.role === "user"
+  // An empty latest assistant message means the reply is still in flight.
   const isThinking = isAssistant && isLast && message.content.trim().length === 0
   // Determine "new message" in a race-proof way:
   // - Prefer initial-load membership (history), but fall back to createdAt vs when this chat UI mounted

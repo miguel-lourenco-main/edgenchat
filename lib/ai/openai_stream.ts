@@ -25,6 +25,7 @@ export async function* streamChatCompletion({
   }
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`
 
+  // A network-level failure (CORS, DNS, refused connection) surfaces here as a TypeError.
   let res: Response
   try {
     res = await fetch(url, {
@@ -78,6 +79,7 @@ export async function* streamChatCompletion({
   }
   if (!res.body) throw new Error("No response body for streaming")
 
+  // Chunks can split an SSE event anywhere, so decoded text is buffered until a blank line.
   const reader = res.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ""

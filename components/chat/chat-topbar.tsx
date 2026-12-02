@@ -32,6 +32,7 @@ interface ChatTopbarProps {
   onDeleteAllChats: () => Promise<void> | void
 }
 
+// Triggers a browser download of `data` as pretty-printed JSON.
 function downloadJson(filename: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
   const url = URL.createObjectURL(blob)
@@ -42,6 +43,7 @@ function downloadJson(filename: string, data: unknown) {
   URL.revokeObjectURL(url)
 }
 
+// Opens a file picker and resolves with the parsed backup.
 async function pickAndReadJsonFile(): Promise<ChatExportV1> {
   return await new Promise((resolve, reject) => {
     const input = document.createElement("input")

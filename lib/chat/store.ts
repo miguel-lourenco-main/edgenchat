@@ -2,6 +2,7 @@ import { openDb, runTx, txDelete, txGet, txGetAll, txGetAllFromIndex, txPut } fr
 import type { ChatExportV1, ChatMessage, ChatThread, ChatRole } from "@/lib/chat/types"
 
 const DB_NAME = "edgen-chat"
+// Bump together with an upgrade branch in getDb() whenever the schema changes.
 const DB_VERSION = 1
 
 const STORES = {
@@ -9,6 +10,7 @@ const STORES = {
   messages: "messages",
 } as const
 
+// One connection, opened lazily on first use and shared by every operation.
 let dbPromise: Promise<IDBDatabase> | null = null
 
 function now() {
@@ -187,6 +189,7 @@ export async function clearChat(chatId: string): Promise<void> {
   }
 }
 
+// Removes messages and bumps the chat's updatedAt so it moves up the list.
 export async function deleteMessages(chatId: string, messageIds: string[]): Promise<void> {
   if (!messageIds.length) return
   try {
@@ -216,6 +219,7 @@ export async function deleteMessagesByRole(chatId: string, role: ChatRole): Prom
   }
 }
 
+// Removes the last n messages in chronological order.
 export async function deleteLastNMessages(chatId: string, n: number): Promise<void> {
   try {
     const msgs = await listMessages(chatId)
@@ -255,6 +259,7 @@ export async function listMessages(chatId: string): Promise<ChatMessage[]> {
   }
 }
 
+// Writes the message and bumps the chat's updatedAt in one transaction, keeping the sidebar sort current.
 export async function addMessage(chatId: string, role: ChatRole, content: string): Promise<ChatMessage> {
   const message: ChatMessage = {
     id: makeId("msg"),
@@ -302,6 +307,7 @@ export async function exportToJson(): Promise<ChatExportV1> {
   return { version: 1, exportedAt: now(), chats, messages }
 }
 
+// Upserts by id: re-importing the same backup overwrites rather than duplicating.
 export async function importFromJson(payload: ChatExportV1): Promise<void> {
   if (payload.version !== 1) throw new Error("Unsupported export version")
   const db = await getDb()

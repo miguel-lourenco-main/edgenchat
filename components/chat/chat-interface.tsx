@@ -63,6 +63,7 @@ export function ChatInterface({ layoutMode = "classic" }: ChatInterfaceProps) {
     }
     void load()
 
+    // Reload the chat list when chats change in this tab or in another one.
     const onRefresh = () => void load()
     window.addEventListener("edgen-chat:refresh", onRefresh)
     window.addEventListener("storage", (e) => {
@@ -74,6 +75,7 @@ export function ChatInterface({ layoutMode = "classic" }: ChatInterfaceProps) {
     }
   }, [])
 
+  // One ConnectionProvider wraps the layout so the top bar and composer share a single probe.
   return (
     <ConnectionProvider>
     <div className="flex h-screen bg-background overflow-hidden">

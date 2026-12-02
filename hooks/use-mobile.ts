@@ -1,5 +1,6 @@
 import * as React from 'react'
 
+// Matches Tailwind's default md breakpoint.
 const MOBILE_BREAKPOINT = 768
 
 export function useIsMobile() {

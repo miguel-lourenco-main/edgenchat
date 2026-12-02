@@ -3,6 +3,7 @@ import { AI_MODELS, AI_PROVIDERS } from "@/lib/ai/catalog"
 
 const STORAGE_KEY = "edgen-chat:settings:v1"
 
+// Used when nothing is stored yet, or when the stored value cannot be parsed.
 const DEFAULTS: LocalSettings = {
   ai: {
     providerId: "openai_compatible",
@@ -17,6 +18,7 @@ const DEFAULTS: LocalSettings = {
   },
 }
 
+// Model fallbacks for each setup, applied only when no model is set.
 const DEFAULT_PROXY = {
   providerId: "openai_compatible" as const,
   connectionMode: "proxy" as const,
@@ -29,6 +31,7 @@ const DEFAULT_LOCAL = {
   model: "llama3.1:8b",
 }
 
+/** Reads settings from localStorage, merging defaults and migrating older saved formats. */
 export function loadLocalSettings(): LocalSettings {
   if (typeof window === "undefined") return DEFAULTS
   try {
@@ -106,6 +109,7 @@ export function loadLocalSettings(): LocalSettings {
   }
 }
 
+/** Persists settings and fires a same-tab event so mounted views reload them. */
 export function saveLocalSettings(next: LocalSettings) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   try {

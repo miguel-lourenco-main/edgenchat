@@ -37,6 +37,7 @@ export function WorkspaceList({ title, description, items, type, backHref }: Wor
   const [searchQuery, setSearchQuery] = useState("")
   const [filter, setFilter] = useState<"all" | "active" | "inactive">("all")
 
+  // Client-side search and status filter over the items passed in.
   const filteredItems = items.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesFilter = filter === "all" || item.status === filter

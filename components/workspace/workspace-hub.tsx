@@ -7,6 +7,7 @@ import { Brain, BookOpen, Lightbulb, Wrench, Plus, Search, ArrowLeft } from "luc
 import Link from "next/link"
 import { ThemeToggle } from "@/components/theme-toggle"
 
+// Static placeholder data: counts and the activity feed are not backed by storage yet.
 const workspaceSections = [
   {
     id: "models",

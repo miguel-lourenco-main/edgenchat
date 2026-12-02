@@ -15,6 +15,7 @@ export interface ChatMessage {
   createdAt: number
 }
 
+// Backup file format. `version` is checked on import, so bump it when the shape changes.
 export interface ChatExportV1 {
   version: 1
   exportedAt: number

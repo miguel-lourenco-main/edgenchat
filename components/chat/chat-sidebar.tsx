@@ -57,6 +57,7 @@ export function ChatSidebar({
   const [expandedFolders, setExpandedFolders] = useState<string[]>(["folder-1"])
   const [expandedSections, setExpandedSections] = useState<string[]>(["today", "yesterday"])
   const [chats, setChats] = useState<ChatThread[]>([])
+  // Folders are not populated yet, so the folder section renders nothing.
   const folders: Array<{
     id: string
     name: string
@@ -107,6 +108,7 @@ export function ChatSidebar({
 
   if (!open) return null
 
+  // Placeholder identity: auth was removed, so every browser shows the same local user.
   const userEmail = "local@example.com"
   const userName = "Local User"
   const initials = "LU"

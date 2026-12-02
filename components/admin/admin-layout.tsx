@@ -35,6 +35,7 @@ export function AdminLayout() {
     [settings.ai.providerId, settings.ai.connectionMode, settings.ai.baseUrl, settings.ai.proxyBaseUrl, settings.ai.apiKey],
   )
   const { state: connection, retry } = useConnectionProbe(target)
+  // Show the live list when connected; otherwise whatever the last successful probe cached.
   const cachedModels = target ? getCachedModels(settings.ai.providerId, target.baseUrl) : null
   const discoveredModels = connection.status === "connected" ? connection.models : (cachedModels?.models ?? [])
   const modelsMeta = cachedModels ? { fetchedAt: cachedModels.fetchedAt, count: cachedModels.models.length } : null
@@ -43,6 +44,7 @@ export function AdminLayout() {
   const isProxy = settings.ai.connectionMode === "proxy"
   const endpoint = (isProxy ? settings.ai.proxyBaseUrl : settings.ai.baseUrl).trim()
   const appOrigin = typeof window !== "undefined" ? window.location.origin : ""
+  // Origin of the project's GitLab Pages site, used in the CORS setup snippets below.
   const gitlabPagesOrigin = "https://edgenchat-d831b2.gitlab.io"
   const isHosted = typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1"
   const isLoopbackBaseUrl = (() => {
@@ -268,6 +270,7 @@ export function AdminLayout() {
                     ollama.com <ExternalLink className="h-4 w-4" />
                   </a>
 
+                  {/* A hosted page calling a localhost Ollama needs CORS on the Ollama side (or a proxy); show the fix. */}
                   {isHosted && isLoopbackBaseUrl ? (
                     <div className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
                       <p className="text-xs font-medium mb-1">Using Local from GitLab Pages (or any hosted site)</p>
@@ -362,6 +365,7 @@ sudo systemctl restart ollama`}</code>
                 ) : null}
               </div>
 
+              {/* Proxy mode edits proxyBaseUrl; direct mode edits baseUrl. Only the active one is shown. */}
               {settings.ai.connectionMode === "proxy" && (
                 <div className="grid gap-2">
                   <Label htmlFor="proxy-base-url">Proxy Base URL</Label>

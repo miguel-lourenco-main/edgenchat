@@ -18,6 +18,7 @@ interface ConnectionContextValue {
 
 const ConnectionContext = createContext<ConnectionContextValue | null>(null)
 
+/** Picks the base URL for the active connection mode; null when no URL is set. */
 export function targetFromSettings(s: LocalSettings): ConnectionTarget | null {
   const baseUrl = (s.ai.connectionMode === "proxy" ? s.ai.proxyBaseUrl : s.ai.baseUrl).trim()
   if (!baseUrl) return null
@@ -29,6 +30,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<LocalSettings>(() => loadLocalSettings())
 
   useEffect(() => {
+    // Reload on same-tab saves and on changes made in other tabs.
     const reload = () => setSettings(loadLocalSettings())
     reload()
     const onStorage = (e: StorageEvent) => {
@@ -42,12 +44,14 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Depends only on connection-relevant fields, so editing the model name does not trigger a new probe.
   const target = useMemo(
     () => targetFromSettings(settings),
     [settings.ai.providerId, settings.ai.connectionMode, settings.ai.baseUrl, settings.ai.proxyBaseUrl, settings.ai.apiKey],
   )
   const { state, retry } = useConnectionProbe(target)
   const provider = AI_PROVIDERS[settings.ai.providerId]
+  // Ready to send: a target, a model, and a key when the provider needs one.
   const configured = !!target && !!settings.ai.model.trim() && (!provider.requiresApiKey || !!settings.ai.apiKey)
 
   return (

@@ -18,6 +18,7 @@ function loadCache(): Cache {
   }
 }
 
+// Same-tab views listen for the custom event; other tabs see the localStorage change.
 function saveCache(cache: Cache) {
   localStorage.setItem(KEY, JSON.stringify(cache))
   try {
