@@ -23,6 +23,7 @@ export function ThemeToggle({
   const { theme, setTheme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
+  // The resolved theme is unknown on the server, so show the neutral icon until mounted to avoid a hydration mismatch.
   useEffect(() => setMounted(true), [])
 
   const icon = useMemo(() => {

@@ -9,6 +9,7 @@ const STORES = {
   messages: "messages",
 } as const
 
+// Opened once and reused by every call; cleared nowhere, so a failed open stays rejected for the page's lifetime.
 let dbPromise: Promise<IDBDatabase> | null = null
 
 function now() {
@@ -52,6 +53,7 @@ async function getDb() {
   return await dbPromise
 }
 
+// Turns IndexedDB quota failures into an actionable message; other errors pass through unchanged.
 function normalizeStorageError(err: unknown): Error {
   if (err instanceof Error) {
     const name = (err as any).name as string | undefined
@@ -293,6 +295,7 @@ export async function updateMessage(messageId: string, patch: Partial<Pick<ChatM
   }
 }
 
+// Exports every chat and message in the database (see exportChatToJson for a single chat).
 export async function exportToJson(): Promise<ChatExportV1> {
   const db = await getDb()
   const chatsTx = db.transaction(STORES.chats, "readonly")

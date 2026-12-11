@@ -79,7 +79,9 @@ export async function* streamChatCompletion({
   if (!res.body) throw new Error("No response body for streaming")
 
   const reader = res.body.getReader()
+  // stream: true keeps multi-byte UTF-8 characters that span chunk boundaries intact.
   const decoder = new TextDecoder()
+  // Holds the trailing, possibly incomplete SSE event between network chunks.
   let buffer = ""
 
   while (true) {

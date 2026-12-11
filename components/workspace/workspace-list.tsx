@@ -37,6 +37,7 @@ export function WorkspaceList({ title, description, items, type, backHref }: Wor
   const [searchQuery, setSearchQuery] = useState("")
   const [filter, setFilter] = useState<"all" | "active" | "inactive">("all")
 
+  // Name search is case-insensitive and combined with the status filter.
   const filteredItems = items.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesFilter = filter === "all" || item.status === filter

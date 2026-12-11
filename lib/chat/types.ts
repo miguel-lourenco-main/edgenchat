@@ -15,6 +15,7 @@ export interface ChatMessage {
   createdAt: number
 }
 
+/** Backup format written by the export functions and read by importFromJson. Bump `version` for breaking changes. */
 export interface ChatExportV1 {
   version: 1
   exportedAt: number

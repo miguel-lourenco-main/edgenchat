@@ -1,5 +1,6 @@
 import type { AiProviderId } from "@/lib/ai/catalog"
 
+// localStorage key for the discovered-model cache. Bump the version suffix if the shape changes.
 const KEY = "edgen-chat:models-cache:v1"
 
 type CacheEntry = {

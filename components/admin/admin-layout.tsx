@@ -35,6 +35,7 @@ export function AdminLayout() {
     [settings.ai.providerId, settings.ai.connectionMode, settings.ai.baseUrl, settings.ai.proxyBaseUrl, settings.ai.apiKey],
   )
   const { state: connection, retry } = useConnectionProbe(target)
+  // The last-known list is shown until a fresh probe of the draft settings succeeds.
   const cachedModels = target ? getCachedModels(settings.ai.providerId, target.baseUrl) : null
   const discoveredModels = connection.status === "connected" ? connection.models : (cachedModels?.models ?? [])
   const modelsMeta = cachedModels ? { fetchedAt: cachedModels.fetchedAt, count: cachedModels.models.length } : null
@@ -43,6 +44,7 @@ export function AdminLayout() {
   const isProxy = settings.ai.connectionMode === "proxy"
   const endpoint = (isProxy ? settings.ai.proxyBaseUrl : settings.ai.baseUrl).trim()
   const appOrigin = typeof window !== "undefined" ? window.location.origin : ""
+  // Origin of this project's GitLab Pages site, used in the Ollama CORS snippets below.
   const gitlabPagesOrigin = "https://edgenchat-d831b2.gitlab.io"
   const isHosted = typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1"
   const isLoopbackBaseUrl = (() => {
@@ -62,6 +64,7 @@ export function AdminLayout() {
   if (!settings.ai.model.trim()) missing.push("Model")
   const isConfigured = missing.length === 0
 
+  // Label used in the status line: Ollama is "local", every other provider goes through the "proxy" path.
   const choice = settings.ai.providerId === "ollama" ? "local" : "proxy"
 
   const formatTime = (ts: number) => new Date(ts).toLocaleString()
@@ -136,6 +139,7 @@ export function AdminLayout() {
                     settings.ai.providerId === "openai_compatible" ? "border-primary ring-1 ring-primary/30" : "border-border",
                   )}
                   onClick={() => {
+                    // Proxy preset: switch provider and mode, keep the rest of the saved settings.
                     const next = ((): LocalSettings => {
                       const prev = loadLocalSettings()
                       return {
@@ -171,6 +175,7 @@ export function AdminLayout() {
                     settings.ai.providerId === "ollama" ? "border-primary ring-1 ring-primary/30" : "border-border",
                   )}
                   onClick={() => {
+                    // Local preset: direct mode against Ollama's default port, reusing any saved Base URL.
                     const provider = AI_PROVIDERS.ollama
                     const next = ((): LocalSettings => {
                       const prev = loadLocalSettings()

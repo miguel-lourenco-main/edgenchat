@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation"
 export function NavRail() {
   const pathname = usePathname()
 
+  // "Chat" points at the command-center layout; the classic layout lives at /chat.
   const navItems = [
     { icon: MessageSquare, label: "Chat", href: "/chat/command-center" },
     { icon: LayoutGrid, label: "Workspace", href: "/workspace" },

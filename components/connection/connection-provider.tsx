@@ -42,6 +42,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Depends on the individual fields, so the probe restarts only when a connection-relevant setting changes.
   const target = useMemo(
     () => targetFromSettings(settings),
     [settings.ai.providerId, settings.ai.connectionMode, settings.ai.baseUrl, settings.ai.proxyBaseUrl, settings.ai.apiKey],

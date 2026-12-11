@@ -1,5 +1,6 @@
 type IDBValue = unknown
 
+// Adapts an IDBRequest's callback API to a Promise.
 function promisifyRequest<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result)
@@ -50,6 +51,8 @@ export async function txGetAllFromIndex<T = IDBValue>(
   return (await promisifyRequest(index.getAll(query ?? null))) as T[]
 }
 
+// Runs `fn` inside one transaction and resolves once it commits. IndexedDB auto-commits a
+// transaction when it goes idle, so `fn` must only await IndexedDB requests, never fetch or timers.
 export async function runTx(db: IDBDatabase, storeNames: string | string[], mode: IDBTransactionMode, fn: (tx: IDBTransaction) => Promise<void> | void) {
   const tx = db.transaction(storeNames, mode)
   await fn(tx)

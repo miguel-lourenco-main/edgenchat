@@ -21,6 +21,7 @@ function looksBinary(bytes: Uint8Array): boolean {
   return false
 }
 
+/** Validates and reads a file. Size is checked before reading so oversized files are never loaded. */
 export async function readAttachment(file: File): Promise<ChatAttachment> {
   if (file.size > MAX_ATTACHMENT_BYTES) {
     throw new AttachmentError(`${file.name} is larger than ${Math.round(MAX_ATTACHMENT_BYTES / 1024)} KB.`)

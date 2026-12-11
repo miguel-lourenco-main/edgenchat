@@ -40,6 +40,7 @@ export function ChatComposer({ chatId }: { chatId: string }) {
     onError: (description) => toast({ title: "Voice input", description, variant: "destructive" }),
   })
 
+  // Reads files up to the per-message cap; each unreadable file is reported on its own toast.
   const addFiles = async (files: FileList | File[]) => {
     const list = Array.from(files)
     const room = MAX_ATTACHMENTS - attachments.length
@@ -75,6 +76,8 @@ export function ChatComposer({ chatId }: { chatId: string }) {
       if (speech.listening) speech.stop()
       setMessage("")
       setAttachments([])
+      // Runs detached from the form event: the user message is saved first, then the assistant
+      // row is filled in as tokens stream, so the history reflects what has been generated so far.
       void (async () => {
         try {
           const { provider, baseUrl, apiKey, model } = getAiConfig()
@@ -114,6 +117,7 @@ export function ChatComposer({ chatId }: { chatId: string }) {
               await updateMessage(assistant.id, { content: acc })
             }
           }
+          // Final write; an empty stream still leaves a visible placeholder instead of a blank bubble.
           await updateMessage(assistant.id, { content: acc || "(empty response)" })
         } catch (err) {
           const msg = err instanceof Error ? err.message : "Could not send message."
@@ -207,6 +211,7 @@ export function ChatComposer({ chatId }: { chatId: string }) {
               e.target.value = ""
             }}
           />
+          {/* While dictating, show the in-progress phrase after the typed text; read-only until the phrase is final. */}
           <Textarea
             value={speech.interim ? `${message}${message && !/\s$/.test(message) ? " " : ""}${speech.interim}` : message}
             readOnly={speech.listening && !!speech.interim}

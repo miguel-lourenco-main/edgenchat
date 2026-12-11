@@ -32,6 +32,7 @@ interface ChatTopbarProps {
   onDeleteAllChats: () => Promise<void> | void
 }
 
+/** Triggers a browser download of `data` as pretty-printed JSON. */
 function downloadJson(filename: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
   const url = URL.createObjectURL(blob)
@@ -42,6 +43,7 @@ function downloadJson(filename: string, data: unknown) {
   URL.revokeObjectURL(url)
 }
 
+// Opens a file picker and resolves with the parsed backup. Rejects on an empty selection or invalid JSON.
 async function pickAndReadJsonFile(): Promise<ChatExportV1> {
   return await new Promise((resolve, reject) => {
     const input = document.createElement("input")
@@ -71,6 +73,7 @@ export function ChatTopbar({
 }: ChatTopbarProps) {
   const { settings, state, retry, target } = useConnection()
   const model = settings.ai.model.trim()
+  // Last-known model list for this URL, so the picker is populated before the live probe returns.
   const cachedModels = (() => {
     if (!target) return []
     return getCachedModels(settings.ai.providerId, target.baseUrl)?.models ?? []
@@ -118,6 +121,7 @@ export function ChatTopbar({
                 ))}
               </>
             ) : (
+              // No discovered list yet: fall back to the static catalog, keeping the saved model selectable.
               <>
                 {settings.ai.model.trim() && !AI_MODELS.some((m) => m.providerId === settings.ai.providerId && m.model === settings.ai.model) ? (
                   <SelectItem value={settings.ai.model}>{settings.ai.model}</SelectItem>

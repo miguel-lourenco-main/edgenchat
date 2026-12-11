@@ -5,7 +5,9 @@ import * as React from 'react'
 
 import type { ToastActionElement, ToastProps } from '@/components/ui/toast'
 
+// Only one toast is kept at a time; a new one replaces the current one.
 const TOAST_LIMIT = 1
+// How long a dismissed toast stays in state before removal (~16 minutes, so it effectively lingers).
 const TOAST_REMOVE_DELAY = 1000000
 
 type ToasterToast = ToastProps & {
@@ -126,6 +128,7 @@ export const reducer = (state: State, action: Action): State => {
   }
 }
 
+// Module-level store: every useToast() subscriber sees the same toast state.
 const listeners: Array<(state: State) => void> = []
 
 let memoryState: State = { toasts: [] }

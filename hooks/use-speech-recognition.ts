@@ -39,6 +39,7 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
+// Maps Web Speech error codes to user-facing copy; unknown codes fall back to a generic message.
 const ERROR_MESSAGES: Record<string, string> = {
   "not-allowed": "Microphone access was denied. Allow it in your browser's site settings.",
   "service-not-allowed": "Speech recognition is not allowed in this browser or context.",
@@ -65,6 +66,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState("")
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  // Kept in a ref so the recognizer's long-lived event handlers always call the latest callbacks.
   const callbacks = useRef({ onFinalTranscript, onError })
   callbacks.current = { onFinalTranscript, onError }
 
@@ -103,6 +105,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
       if (e.error === "aborted") return
       callbacks.current.onError?.(ERROR_MESSAGES[e.error] ?? `Voice input failed (${e.error}).`)
     }
+    // Browsers can end a session on their own (e.g. after silence), so clear state here too.
     rec.onend = () => {
       recognitionRef.current = null
       setListening(false)

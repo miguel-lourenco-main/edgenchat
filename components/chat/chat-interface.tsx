@@ -46,6 +46,7 @@ export function ChatInterface({ layoutMode = "classic" }: ChatInterfaceProps) {
     else sidebarPanelRef.current?.collapse()
   }
 
+  // Loads the chat list and reloads it whenever another view or tab signals a change.
   useEffect(() => {
     let mounted = true
     const load = async () => {
@@ -74,6 +75,7 @@ export function ChatInterface({ layoutMode = "classic" }: ChatInterfaceProps) {
     }
   }, [])
 
+  // One connection provider wraps the whole layout so the top bar and composer share a single probe.
   return (
     <ConnectionProvider>
     <div className="flex h-screen bg-background overflow-hidden">

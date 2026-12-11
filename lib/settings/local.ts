@@ -29,6 +29,8 @@ const DEFAULT_LOCAL = {
   model: "llama3.1:8b",
 }
 
+// Reads settings from localStorage, fills in defaults, and migrates older shapes.
+// Falls back to DEFAULTS on SSR or any parse error, so it never throws.
 export function loadLocalSettings(): LocalSettings {
   if (typeof window === "undefined") return DEFAULTS
   try {
@@ -106,6 +108,7 @@ export function loadLocalSettings(): LocalSettings {
   }
 }
 
+// Persists settings and dispatches a same-tab event so open views re-read them.
 export function saveLocalSettings(next: LocalSettings) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   try {

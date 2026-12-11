@@ -7,6 +7,7 @@ import { Brain, BookOpen, Lightbulb, Wrench, Plus, Search, ArrowLeft } from "luc
 import Link from "next/link"
 import { ThemeToggle } from "@/components/theme-toggle"
 
+// Static landing-page data: the counts and hrefs are placeholders, not live values.
 const workspaceSections = [
   {
     id: "models",
@@ -116,7 +117,7 @@ export function WorkspaceHub() {
           ))}
         </div>
 
-        {/* Recent Activity */}
+        {/* Recent Activity: hard-coded sample entries, not read from storage. */}
         <div className="mt-12">
           <h2 className="text-lg font-semibold mb-4">Recent Activity</h2>
           <Card>

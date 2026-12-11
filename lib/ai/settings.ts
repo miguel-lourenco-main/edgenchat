@@ -1,6 +1,7 @@
 import { loadLocalSettings } from "@/lib/settings/local"
 import { AI_PROVIDERS } from "@/lib/ai/catalog"
 
+/** Resolves the active AI target: the proxy URL in proxy mode, otherwise the direct base URL. */
 export function getAiConfig() {
   const s = loadLocalSettings()
   const provider = AI_PROVIDERS[s.ai.providerId]

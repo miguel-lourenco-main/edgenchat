@@ -57,6 +57,7 @@ export function ChatSidebar({
   const [expandedFolders, setExpandedFolders] = useState<string[]>(["folder-1"])
   const [expandedSections, setExpandedSections] = useState<string[]>(["today", "yesterday"])
   const [chats, setChats] = useState<ChatThread[]>([])
+  // Folders are not implemented yet; this stays empty so the folder UI below renders nothing.
   const folders: Array<{
     id: string
     name: string
@@ -71,6 +72,7 @@ export function ChatSidebar({
     setExpandedSections((prev) => (prev.includes(section) ? prev.filter((s) => s !== section) : [...prev, section]))
   }
 
+  // Keeps its own copy of the chat list and reloads on the same refresh signals as ChatInterface.
   useEffect(() => {
     let mounted = true
     const load = async () => {
@@ -90,6 +92,7 @@ export function ChatSidebar({
 
     const onRefresh = () => void load()
     window.addEventListener("edgen-chat:refresh", onRefresh)
+    // Cross-tab refresh: other tabs write this key in notifyRefresh() (lib/chat/store.ts).
     window.addEventListener("storage", (e) => {
       if (e.key === "edgen-chat:refresh") onRefresh()
     })
@@ -107,6 +110,7 @@ export function ChatSidebar({
 
   if (!open) return null
 
+  // Placeholder identity: there is no account system yet.
   const userEmail = "local@example.com"
   const userName = "Local User"
   const initials = "LU"
@@ -262,7 +266,7 @@ export function ChatSidebar({
               )}
             </div>
 
-            {/* Yesterday */}
+            {/* Yesterday: placeholder; date grouping is not implemented yet. */}
             <div className="mb-2">
               <button
                 onClick={() => toggleSection("yesterday")}
@@ -351,6 +355,7 @@ interface ChatItemProps {
   onDelete?: () => void
 }
 
+// A chat row with a hover menu. Rename and Delete are enabled only when the parent passes handlers.
 function ChatItem({ chat, selected, onSelect, onRename, onDelete }: ChatItemProps) {
   return (
     <button

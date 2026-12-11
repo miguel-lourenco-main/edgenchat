@@ -11,6 +11,7 @@ import { isModelMissing, type ConnectionState } from "@/hooks/use-connection-pro
 import type { AiProviderId } from "@/lib/ai/catalog"
 
 const OLLAMA_LIBRARY_URL = "https://ollama.com/library"
+// Starter command shown when Ollama is reachable but has no models installed.
 const SUGGESTED_PULL = "ollama pull llama3.2"
 
 /** Short label for the indicator pill. */
@@ -41,6 +42,7 @@ export function sendBlockedReason(state: ConnectionState, configured: boolean, m
   return null
 }
 
+/** Spinner while checking; otherwise a colored dot (green connected, red failed, grey idle). */
 function StatusDot({ state }: { state: ConnectionState }) {
   if (state.status === "checking") return <Spinner className="size-3 text-muted-foreground" aria-hidden />
   return (

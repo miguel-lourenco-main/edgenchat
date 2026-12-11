@@ -25,6 +25,8 @@ export function ChatMessages({
   const contentRef = useRef<HTMLDivElement>(null)
   const [stickToBottom, setStickToBottom] = useState(true)
   const stickToBottomRef = useRef(true)
+  // IDs of the messages loaded when this chat opened. Used to tell saved history from replies
+  // generated in this session (only the latter get the typewriter effect).
   const initialMessageIdsRef = useRef<Set<string> | null>(null)
   const sessionStartedAtRef = useRef<number>(Date.now())
 
@@ -133,6 +135,7 @@ export function ChatMessages({
   )
 }
 
+/** Reveals `fullText` one grapheme per tick and returns the visible prefix plus progress counts. */
 function useTypewriterText(
   resetKey: string,
   fullText: string,
@@ -190,6 +193,8 @@ function useTypewriterText(
   }
 }
 
+// Minimal line-based markdown: headings (##), single-line inline code, bullets, and paragraphs.
+// Fenced code blocks are pulled out by regex from the full text, not per line.
 function renderMessageContent(text: string) {
   return (
     <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -240,6 +245,7 @@ function renderMessageContent(text: string) {
   )
 }
 
+// Module-level so a message animates at most once per page load, even if its row remounts.
 const ANIMATED_ASSISTANT_MESSAGE_IDS = new Set<string>()
 
 function MessageItem({
