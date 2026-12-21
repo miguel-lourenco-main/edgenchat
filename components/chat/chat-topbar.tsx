@@ -32,6 +32,7 @@ interface ChatTopbarProps {
   onDeleteAllChats: () => Promise<void> | void
 }
 
+/** Saves `data` as a JSON file download via a temporary object URL. */
 function downloadJson(filename: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
   const url = URL.createObjectURL(blob)
@@ -42,6 +43,7 @@ function downloadJson(filename: string, data: unknown) {
   URL.revokeObjectURL(url)
 }
 
+/** Opens a file picker and resolves with the parsed backup. Rejects if no file is chosen or the JSON is invalid. */
 async function pickAndReadJsonFile(): Promise<ChatExportV1> {
   return await new Promise((resolve, reject) => {
     const input = document.createElement("input")
@@ -79,6 +81,7 @@ export function ChatTopbar({
   const discoveredModels = state.status === "connected" ? state.models : cachedModels
   const modelMissing = isModelMissing(state, model)
 
+  // Writes the chosen model straight to saved settings; the connection provider picks up the change.
   const selectModel = (value: string) => {
     const s = loadLocalSettings()
     saveLocalSettings({ ...s, ai: { ...s.ai, model: value } })
@@ -106,6 +109,7 @@ export function ChatTopbar({
           <SelectContent>
             {discoveredModels.length > 0 ? (
               <>
+                {/* Keep the saved model selectable even when the server no longer lists it, and label it as such. */}
                 {model && !discoveredModels.includes(model) ? (
                   <SelectItem key={`missing-${model}`} value={model}>
                     {model} (not available)

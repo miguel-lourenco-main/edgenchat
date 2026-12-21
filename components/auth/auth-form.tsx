@@ -11,6 +11,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { MessageSquare } from "lucide-react"
 
+/**
+ * Placeholder sign-in / sign-up UI. There is no backend auth yet: submitting ignores the inputs
+ * and just redirects to /chat. The social and LDAP buttons are not wired to anything.
+ */
 export function AuthForm() {
   const [isLoading, setIsLoading] = useState(false)
   const [mode, setMode] = useState<"signin" | "signup">("signin")

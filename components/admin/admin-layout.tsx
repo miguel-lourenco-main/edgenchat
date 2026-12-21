@@ -43,8 +43,11 @@ export function AdminLayout() {
   const isProxy = settings.ai.connectionMode === "proxy"
   const endpoint = (isProxy ? settings.ai.proxyBaseUrl : settings.ai.baseUrl).trim()
   const appOrigin = typeof window !== "undefined" ? window.location.origin : ""
+  // The hosted site's origin, written into the CORS snippets shown below so the user can copy them as-is.
   const gitlabPagesOrigin = "https://edgenchat-d831b2.gitlab.io"
+  // True when this page is served from anything other than localhost.
   const isHosted = typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1"
+  // Whether the direct Base URL points at this machine. Used to decide if a hosted page needs CORS help.
   const isLoopbackBaseUrl = (() => {
     const baseUrl = settings.ai.baseUrl.trim()
     if (!baseUrl) return false
@@ -55,6 +58,7 @@ export function AdminLayout() {
       return baseUrl.includes("localhost") || baseUrl.includes("127.0.0.1")
     }
   })()
+  // Fields still required before the settings are usable. Drives the "Missing: ..." status line.
   const missing: string[] = []
   if (isProxy && !settings.ai.proxyBaseUrl.trim()) missing.push("Proxy Base URL")
   if (!isProxy && !settings.ai.baseUrl.trim()) missing.push("Base URL")

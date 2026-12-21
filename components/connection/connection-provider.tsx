@@ -31,6 +31,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const reload = () => setSettings(loadLocalSettings())
     reload()
+    // "storage" fires only in other tabs; the custom event covers changes made in this tab.
     const onStorage = (e: StorageEvent) => {
       if (e.key === "edgen-chat:settings:v1") reload()
     }

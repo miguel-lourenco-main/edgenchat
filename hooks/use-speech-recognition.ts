@@ -65,6 +65,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState("")
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  // Kept in a ref so the recognition handlers always call the latest callbacks without restarting.
   const callbacks = useRef({ onFinalTranscript, onError })
   callbacks.current = { onFinalTranscript, onError }
 
@@ -78,6 +79,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
   }, [])
 
   const start = useCallback(() => {
+    // A live recognition session already exists: ignore the second start.
     const Ctor = getRecognitionCtor()
     if (!Ctor || recognitionRef.current) return
     const rec = new Ctor()
@@ -85,6 +87,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
     rec.continuous = true
     rec.interimResults = true
     rec.onresult = (e) => {
+      // Only results from resultIndex onward changed; earlier finals were already delivered.
       let interimText = ""
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const result = e.results[i]
@@ -103,6 +106,7 @@ export function useSpeechRecognition({ onFinalTranscript, onError, lang }: UseSp
       if (e.error === "aborted") return
       callbacks.current.onError?.(ERROR_MESSAGES[e.error] ?? `Voice input failed (${e.error}).`)
     }
+    // Fires after stop(), abort(), or the browser ending the session on its own; clears the guard above.
     rec.onend = () => {
       recognitionRef.current = null
       setListening(false)

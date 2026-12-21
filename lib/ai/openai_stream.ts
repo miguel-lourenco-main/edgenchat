@@ -12,6 +12,7 @@ export interface StreamChatArgs {
 }
 
 // Minimal SSE parser for OpenAI-compatible chat completions streams.
+// Yields text deltas as they arrive; ends on [DONE], on a finish_reason, or when the body closes.
 export async function* streamChatCompletion({
   baseUrl,
   apiKey,
@@ -25,6 +26,8 @@ export async function* streamChatCompletion({
   }
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`
 
+  // On failure, both branches below add a CORS hint when a hosted page calls a loopback server.
+  // A browser reports cross-origin blocks as a bare network error, so the hint is the only clue.
   let res: Response
   try {
     res = await fetch(url, {

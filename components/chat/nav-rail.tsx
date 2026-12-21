@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+/** Left icon bar used only by the "command-center" layout. The active item is highlighted by exact path match. */
 export function NavRail() {
   const pathname = usePathname()
 

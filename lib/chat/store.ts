@@ -9,6 +9,7 @@ const STORES = {
   messages: "messages",
 } as const
 
+// Single shared connection, opened lazily on first use and reused by every call.
 let dbPromise: Promise<IDBDatabase> | null = null
 
 function now() {
@@ -187,6 +188,7 @@ export async function clearChat(chatId: string): Promise<void> {
   }
 }
 
+// Deletes the given messages and bumps the parent chat's updatedAt so it re-sorts to the top of the list.
 export async function deleteMessages(chatId: string, messageIds: string[]): Promise<void> {
   if (!messageIds.length) return
   try {
@@ -293,6 +295,7 @@ export async function updateMessage(messageId: string, patch: Partial<Pick<ChatM
   }
 }
 
+// Exports every chat and message in the database (the per-chat variant is exportChatToJson).
 export async function exportToJson(): Promise<ChatExportV1> {
   const db = await getDb()
   const chatsTx = db.transaction(STORES.chats, "readonly")
@@ -302,6 +305,7 @@ export async function exportToJson(): Promise<ChatExportV1> {
   return { version: 1, exportedAt: now(), chats, messages }
 }
 
+// Upserts by id: records with an existing id are overwritten, others are added. Nothing is deleted first.
 export async function importFromJson(payload: ChatExportV1): Promise<void> {
   if (payload.version !== 1) throw new Error("Unsupported export version")
   const db = await getDb()

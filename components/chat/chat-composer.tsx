@@ -35,11 +35,13 @@ export function ChatComposer({ chatId }: { chatId: string }) {
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  // Voice input: each finalized phrase is appended to the draft, with a space inserted between words.
   const speech = useSpeechRecognition({
     onFinalTranscript: (text) => setMessage((prev) => (prev && !/\s$/.test(prev) ? `${prev} ${text}` : `${prev}${text}`)),
     onError: (description) => toast({ title: "Voice input", description, variant: "destructive" }),
   })
 
+  // Reads files in order, keeping only as many as the remaining attachment slots allow; the rest are dropped with a warning.
   const addFiles = async (files: FileList | File[]) => {
     const list = Array.from(files)
     const room = MAX_ATTACHMENTS - attachments.length
@@ -67,6 +69,7 @@ export function ChatComposer({ chatId }: { chatId: string }) {
 
   const hasContent = message.trim().length > 0 || attachments.length > 0
 
+  // Sends the draft: stores the user message and an empty assistant placeholder, then streams the reply into the placeholder.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (blockedReason || sending) return
@@ -109,7 +112,8 @@ export function ChatComposer({ chatId }: { chatId: string }) {
             signal: ac.signal,
           })) {
             acc += token
-            // Throttle writes a bit (simple char-based throttle)
+            // Throttle writes a bit (simple char-based throttle). Tokens can skip past a multiple of 32,
+            // so the final write after the loop is what guarantees the complete text is saved.
             if (acc.length % 32 === 0) {
               await updateMessage(assistant.id, { content: acc })
             }
@@ -117,6 +121,7 @@ export function ChatComposer({ chatId }: { chatId: string }) {
           await updateMessage(assistant.id, { content: acc || "(empty response)" })
         } catch (err) {
           const msg = err instanceof Error ? err.message : "Could not send message."
+          // The user pressing Stop surfaces as an abort error; show it as a neutral "Stopped", not a failure.
           const aborted = msg.toLowerCase().includes("aborted") || msg.toLowerCase().includes("abort")
           toast({
             title: aborted ? "Stopped" : "Send failed",

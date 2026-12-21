@@ -15,9 +15,11 @@ import { MessageSquare, Plus } from "lucide-react"
 import { ConnectionProvider } from "@/components/connection/connection-provider"
 
 interface ChatInterfaceProps {
+  /** "command-center" adds the nav rail and a narrower sidebar; "classic" is the default layout. */
   layoutMode?: "classic" | "command-center"
 }
 
+/** Top-level chat screen: sidebar with the chat list, the active conversation, and the shared connection provider. */
 export function ChatInterface({ layoutMode = "classic" }: ChatInterfaceProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null)
@@ -63,6 +65,8 @@ export function ChatInterface({ layoutMode = "classic" }: ChatInterfaceProps) {
     }
     void load()
 
+    // Reloads the chat list on same-tab changes ("edgen-chat:refresh") and on cross-tab changes via localStorage.
+    // The storage listener below is not removed in the cleanup; it is an inline arrow with no reference kept.
     const onRefresh = () => void load()
     window.addEventListener("edgen-chat:refresh", onRefresh)
     window.addEventListener("storage", (e) => {

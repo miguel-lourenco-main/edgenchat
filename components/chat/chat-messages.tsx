@@ -58,6 +58,7 @@ export function ChatMessages({
     }
   }, [chatId])
 
+  // Reloads messages when another tab signals a change. Same-tab changes use the "edgen-chat:refresh" listener below.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === "edgen-chat:refresh") {
@@ -190,6 +191,8 @@ function useTypewriterText(
   }
 }
 
+// Minimal line-based renderer, not a full Markdown parser: handles "## " headings, `inline code` lines,
+// "-" list items, fenced tsx/typescript blocks, and plain paragraphs.
 function renderMessageContent(text: string) {
   return (
     <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -240,6 +243,7 @@ function renderMessageContent(text: string) {
   )
 }
 
+// Module-level so the "already animated" record survives re-mounts: each assistant message types out at most once per page load.
 const ANIMATED_ASSISTANT_MESSAGE_IDS = new Set<string>()
 
 function MessageItem({

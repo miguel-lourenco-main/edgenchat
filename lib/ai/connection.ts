@@ -54,6 +54,7 @@ export type ConnectionResult = ConnectionSuccess | ConnectionFailure
 
 export const DEFAULT_PROBE_TIMEOUT_MS = 6000
 
+// Strips trailing slashes so `${base}${path}` never produces `//api/tags`.
 function trimSlash(url: string) {
   return url.replace(/\/+$/, "")
 }
@@ -173,6 +174,11 @@ function parseModels(path: string, json: any): string[] | null {
   return json.data.map((m: any) => m?.id).filter((n: unknown): n is string => typeof n === "string" && n.length > 0)
 }
 
+/**
+ * One GET against a single model-list endpoint. Never throws for network or HTTP errors; it returns a
+ * tagged `Attempt` so the caller can decide whether to try the fallback path. Only an abort from the
+ * caller's own signal is rethrown.
+ */
 async function attempt(
   base: string,
   path: string,
@@ -294,7 +300,8 @@ export async function probeConnection(
     return reachable ? corsFailure(target, firstUrl, detail) : unreachableFailure(target, firstUrl, detail)
   }
 
-  // HTTP error or unexpected body on the primary path: try the fallback surface before giving up.
+  // HTTP 404 or an unexpected body on the primary path usually means the wrong API surface, so try the
+  // other one. Other HTTP errors (401, 500, ...) are real answers and are reported directly.
   if (("status" in first && first.status === 404) || "parse" in first) {
     const second = await attempt(base, paths[1], target.apiKey, timeoutMs, opts.signal)
     if (second.ok) return { ok: true, models: second.models, endpoint: paths[1], latencyMs: elapsed() }

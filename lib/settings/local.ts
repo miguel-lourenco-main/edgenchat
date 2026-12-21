@@ -17,6 +17,7 @@ const DEFAULTS: LocalSettings = {
   },
 }
 
+// Starting points for each setup. The user picks one; loadLocalSettings() applies the matching fields.
 const DEFAULT_PROXY = {
   providerId: "openai_compatible" as const,
   connectionMode: "proxy" as const,
@@ -29,6 +30,8 @@ const DEFAULT_LOCAL = {
   model: "llama3.1:8b",
 }
 
+// Reads settings from localStorage, merges them over DEFAULTS, and migrates older formats.
+// Any parse failure falls back to DEFAULTS rather than throwing.
 export function loadLocalSettings(): LocalSettings {
   if (typeof window === "undefined") return DEFAULTS
   try {
@@ -106,6 +109,7 @@ export function loadLocalSettings(): LocalSettings {
   }
 }
 
+// Persists settings and fires a same-tab "edgen-chat:settings" event so open views can re-read them.
 export function saveLocalSettings(next: LocalSettings) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   try {

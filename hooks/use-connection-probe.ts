@@ -19,6 +19,7 @@ export const DEFAULT_PROBE_DEBOUNCE_MS = 600
 export function useConnectionProbe(target: ConnectionTarget | null, debounceMs = DEFAULT_PROBE_DEBOUNCE_MS) {
   const [state, setState] = useState<ConnectionState>(() => (target ? { status: "checking" } : { status: "idle" }))
   const [nonce, setNonce] = useState(0)
+  // Tracks whether the effect has run yet, so the first probe skips the debounce delay.
   const firstRun = useRef(true)
   const providerId = target?.providerId
   const baseUrl = target?.baseUrl.trim() ?? ""

@@ -41,6 +41,7 @@ export function sendBlockedReason(state: ConnectionState, configured: boolean, m
   return null
 }
 
+/** Colored dot (or spinner while checking) that mirrors the connection state. */
 function StatusDot({ state }: { state: ConnectionState }) {
   if (state.status === "checking") return <Spinner className="size-3 text-muted-foreground" aria-hidden />
   return (
@@ -56,6 +57,7 @@ function StatusDot({ state }: { state: ConnectionState }) {
   )
 }
 
+/** A code snippet with a copy button; used for shell commands such as `ollama pull`. */
 function CopyableCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false)
   return (
@@ -171,6 +173,7 @@ export function ModelAvailabilityNotice({
   onRetry?: () => void
   className?: string
 }) {
+  // Only meaningful once a probe has succeeded; other states are shown by ConnectionDetails instead.
   if (state.status !== "connected") return null
 
   if (state.models.length === 0) {
@@ -205,6 +208,7 @@ export function ModelAvailabilityNotice({
   }
 
   if (!isModelMissing(state, model)) return null
+  // Offer the first server model as a one-click replacement; the server's list is already sorted.
   const suggestion = state.models[0]
   return (
     <div className={cn("rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm", className)} data-testid="model-missing">
@@ -241,6 +245,7 @@ export function ConnectionBadge({
   baseUrl?: string
   modelMissing?: boolean
 }) {
+  // Amber warning icon when connected but the chosen model is missing or the server has no models.
   const warn = state.status === "connected" && (modelMissing || state.models.length === 0)
   return (
     <Popover>

@@ -1,5 +1,6 @@
 import { WorkspaceList } from "@/components/workspace/workspace-list"
 
+// Sample data for the page. Nothing here comes from storage; the list is not editable yet.
 const sampleModels = [
   {
     id: "1",

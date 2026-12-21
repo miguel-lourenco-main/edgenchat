@@ -9,6 +9,7 @@ type CacheEntry = {
 
 type Cache = Record<string, CacheEntry> // key = `${providerId}::${baseUrl}`
 
+// Returns an empty cache when storage is unavailable or the stored JSON is corrupt.
 function loadCache(): Cache {
   if (typeof window === "undefined") return {}
   try {

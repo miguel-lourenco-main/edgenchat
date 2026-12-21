@@ -57,6 +57,7 @@ export function ChatSidebar({
   const [expandedFolders, setExpandedFolders] = useState<string[]>(["folder-1"])
   const [expandedSections, setExpandedSections] = useState<string[]>(["today", "yesterday"])
   const [chats, setChats] = useState<ChatThread[]>([])
+  // Folders are not implemented yet; this list is always empty, so the folder section renders nothing.
   const folders: Array<{
     id: string
     name: string
@@ -107,6 +108,7 @@ export function ChatSidebar({
 
   if (!open) return null
 
+  // Placeholder identity: there is no real user account (auth was removed).
   const userEmail = "local@example.com"
   const userName = "Local User"
   const initials = "LU"
@@ -178,7 +180,7 @@ export function ChatSidebar({
       <div className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
           <div className="p-2 space-y-1">
-            {/* Pinned Section (coming later) */}
+            {/* Pinned Section (coming later): static placeholder, pinning is not implemented */}
             <div className="mb-4">
               <div className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-muted-foreground">
                 <Pin className="h-3.5 w-3.5" />
@@ -351,6 +353,7 @@ interface ChatItemProps {
   onDelete?: () => void
 }
 
+// One row in the chat list. Pin and Move to folder are menu stubs with no handler yet.
 function ChatItem({ chat, selected, onSelect, onRename, onDelete }: ChatItemProps) {
   return (
     <button
